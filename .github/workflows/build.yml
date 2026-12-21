@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  hmod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: install tool
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: pin sdk
+        working-directory: ace_client
+        run: cargo horizon-mod update
+      - name: build
+        working-directory: ace_client
+        run: cargo horizon-mod build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ace_client
+          path: ace_client/target/horizon-mod/*.hmod
